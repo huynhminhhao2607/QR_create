@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator - Tạo Mã QR</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 QR Code Generator</h1>
+            <p>Tạo mã QR từ text với độ phân giải tùy chỉnh</p>
+        </header>
+
+        <main>
+            <div class="input-section">
+                <div class="form-group">
+                    <label for="text-input">Nhập text để tạo mã QR:</label>
+                    <textarea 
+                        id="text-input" 
+                        placeholder="Nhập text, URL, hoặc bất kỳ nội dung nào bạn muốn..."
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="qr-size">Kích thước hiển thị:</label>
+                    <select id="qr-size">
+                        <option value="200">200 x 200 pixel (Nhỏ)</option>
+                        <option value="256" selected>256 x 256 pixel (Trung bình)</option>
+                        <option value="320">320 x 320 pixel (Lớn)</option>
+                        <option value="400">400 x 400 pixel (Rất lớn)</option>
+                        <option value="512">512 x 512 pixel (Cực lớn)</option>
+                    </select>
+                    <small style="color: #666; font-size: 0.8rem;">Lưu ý: Số ô thực tế sẽ tự động tính toán theo nội dung</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="qr-error-correction">Mức độ sửa lỗi:</label>
+                    <select id="qr-error-correction">
+                        <option value="L">L - Thấp (7%)</option>
+                        <option value="M" selected>M - Trung bình (15%)</option>
+                        <option value="Q">Q - Cao (25%)</option>
+                        <option value="H">H - Rất cao (30%)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="filename-input">Tên file khi tải xuống:</label>
+                    <input 
+                        type="text" 
+                        id="filename-input" 
+                        placeholder="Nhập tên file (không cần .png)"
+                        value="qr-code"
+                    />
+                    <small style="color: #666; font-size: 0.8rem;">File sẽ được lưu dưới dạng .png</small>
+                </div>
+
+                <button id="generate-btn" class="generate-btn">Tạo Mã QR</button>
+            </div>
+
+            <div class="output-section">
+                <div id="qr-container" class="qr-container">
+                    <div class="placeholder">
+                        <div class="placeholder-icon">📱</div>
+                        <p>Mã QR sẽ xuất hiện ở đây</p>
+                    </div>
+                </div>
+                
+                <div class="download-section" id="download-section" style="display: none;">
+                    <button id="download-btn" class="download-btn">📥 Tải xuống mã QR</button>
+                    <div class="qr-info">
+                        <p><strong>Thông tin mã QR:</strong></p>
+                        <p>Độ phân giải: <span id="current-size">-</span></p>
+                        <p>Mức sửa lỗi: <span id="current-error">-</span></p>
+                        <p>Tên file: <span id="current-filename">-</span></p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>© 2024 QR Code Generator - Tạo mã QR đơn giản và nhanh chóng</p>
+        </footer>
+    </div>
+
+    <script src="qrcode.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html> 
