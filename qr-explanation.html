@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Giải thích về độ phân giải QR Code</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+        .info-box { border: 2px solid #007bff; padding: 20px; margin: 20px 0; border-radius: 10px; background: #f8f9fa; }
+        .warning-box { border: 2px solid #ffc107; padding: 20px; margin: 20px 0; border-radius: 10px; background: #fff3cd; }
+        .success-box { border: 2px solid #28a745; padding: 20px; margin: 20px 0; border-radius: 10px; background: #d4edda; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; margin: 10px 5px; }
+        input { padding: 8px; width: 200px; margin: 10px 5px; }
+        .qr-display { text-align: center; margin: 20px 0; padding: 20px; border: 1px solid #ddd; border-radius: 10px; }
+        .size-info { background: #e9ecef; padding: 10px; border-radius: 5px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Giải thích về độ phân giải QR Code</h1>
+    
+    <div class="info-box">
+        <h3>📚 Vấn đề bạn gặp phải:</h3>
+        <p>Bạn chọn độ phân giải <strong>29x29 ô</strong> nhưng khi đếm chỉ thấy <strong>25x25 ô</strong>.</p>
+        <p>Điều này xảy ra vì:</p>
+        <ul>
+            <li>Thư viện QRCode.js từ GitHub <strong>không hỗ trợ tùy chỉnh số ô</strong></li>
+            <li>Số ô được <strong>tự động tính toán</strong> dựa trên độ dài text và mức độ sửa lỗi</li>
+            <li>Bạn chỉ có thể tùy chỉnh <strong>kích thước hiển thị</strong> (pixel), không phải số ô</li>
+        </ul>
+    </div>
+    
+    <div class="warning-box">
+        <h3>⚠️ Sự khác biệt giữa các thư viện:</h3>
+        <p><strong>Thư viện hiện tại (GitHub):</strong></p>
+        <ul>
+            <li>✅ Hỗ trợ: Kích thước hiển thị, màu sắc, mức độ sửa lỗi</li>
+            <li>❌ Không hỗ trợ: Tùy chỉnh số ô (modules)</li>
+            <li>🔧 API: <code>new QRCode(element, options)</code></li>
+        </ul>
+        
+        <p><strong>Thư viện npm (cần tải):</strong></p>
+        <ul>
+            <li>✅ Hỗ trợ: Tất cả tính năng + tùy chỉnh số ô</li>
+            <li>🔧 API: <code>QRCode.toCanvas(element, text, options)</code></li>
+        </ul>
+    </div>
+    
+    <div class="success-box">
+        <h3>💡 Giải pháp:</h3>
+        <p>1. <strong>Sử dụng thư viện hiện tại:</strong> Chỉ tùy chỉnh được kích thước hiển thị</p>
+        <p>2. <strong>Tải thư viện npm:</strong> Có thể tùy chỉnh được số ô thực tế</p>
+        <p>3. <strong>Chấp nhận giới hạn:</strong> Số ô sẽ tự động tối ưu theo nội dung</p>
+    </div>
+    
+    <div class="info-box">
+        <h3>🧪 Test thực tế:</h3>
+        <p>Hãy thử tạo mã QR với các text khác nhau để xem số ô thay đổi:</p>
+        
+        <input type="text" id="test-text" value="Hello" placeholder="Nhập text để test" />
+        <button onclick="testQR()">Tạo QR</button>
+        <button onclick="clearQR()">Xóa</button>
+        
+        <div id="qr-result" class="qr-display">
+            <p>Mã QR sẽ xuất hiện ở đây</p>
+        </div>
+        
+        <div id="size-info" class="size-info">
+            <p><strong>Thông tin:</strong></p>
+            <p>Text: <span id="current-text">-</span></p>
+            <p>Kích thước hiển thị: <span id="display-size">-</span></p>
+            <p>Lưu ý: Số ô thực tế sẽ tự động tính toán</p>
+        </div>
+    </div>
+    
+    <div class="info-box">
+        <h3>📏 Cách tính số ô thực tế:</h3>
+        <p>Số ô = 4 × Type Number + 17</p>
+        <p>Ví dụ:</p>
+        <ul>
+            <li>Type 1: 4×1+17 = <strong>21×21 ô</strong></li>
+            <li>Type 2: 4×2+17 = <strong>25×25 ô</strong></li>
+            <li>Type 3: 4×3+17 = <strong>29×29 ô</strong></li>
+            <li>Type 4: 4×4+17 = <strong>33×33 ô</strong></li>
+            <li>Type 5: 4×5+17 = <strong>37×37 ô</strong></li>
+            <li>Type 6: 4×6+17 = <strong>41×41 ô</strong></li>
+        </ul>
+        <p><strong>Type Number được tự động chọn</strong> dựa trên độ dài text và mức độ sửa lỗi.</p>
+    </div>
+
+    <script src="qrcode.min.js"></script>
+    <script>
+        let currentQRCode = null;
+        
+        function testQR() {
+            const text = document.getElementById('test-text').value.trim();
+            const resultDiv = document.getElementById('qr-result');
+            const sizeInfo = document.getElementById('size-info');
+            
+            if (!text) {
+                alert('Vui lòng nhập text!');
+                return;
+            }
+            
+            try {
+                // Xóa QR code cũ
+                clearQR();
+                
+                // Tạo QR code mới
+                currentQRCode = new QRCode(resultDiv, {
+                    text: text,
+                    width: 256,
+                    height: 256,
+                    colorDark: '#000000',
+                    colorLight: '#FFFFFF',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+                
+                // Cập nhật thông tin
+                document.getElementById('current-text').textContent = text;
+                document.getElementById('display-size').textContent = '256×256 pixel';
+                
+                // Thông báo thành công
+                setTimeout(() => {
+                    const successMsg = document.createElement('p');
+                    successMsg.style.color = 'green';
+                    successMsg.innerHTML = '✅ Mã QR đã được tạo!';
+                    resultDiv.insertBefore(successMsg, resultDiv.firstChild);
+                }, 100);
+                
+            } catch (error) {
+                console.error('Error:', error);
+                resultDiv.innerHTML = '<p style="color: red;">❌ Lỗi: ' + error.message + '</p>';
+            }
+        }
+        
+        function clearQR() {
+            const resultDiv = document.getElementById('qr-result');
+            resultDiv.innerHTML = '<p>Mã QR sẽ xuất hiện ở đây</p>';
+            currentQRCode = null;
+        }
+        
+        // Enter để tạo QR
+        document.getElementById('test-text').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                testQR();
+            }
+        });
+    </script>
+</body>
+</html> 

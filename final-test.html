@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Final QR Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; }
+        .test-box { border: 2px solid #ddd; padding: 20px; margin: 20px 0; border-radius: 10px; }
+        .success { border-color: #28a745; background-color: #d4edda; }
+        .error { border-color: #dc3545; background-color: #f8d7da; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; margin: 10px 0; }
+        input { padding: 8px; width: 300px; margin: 10px 0; }
+        #qr-result { text-align: center; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Final QR Code Test</h1>
+        
+        <div id="library-status" class="test-box">
+            <h3>Trạng thái thư viện:</h3>
+            <div id="status-text">Đang kiểm tra...</div>
+        </div>
+        
+        <div class="test-box">
+            <h3>Tạo mã QR:</h3>
+            <input type="text" id="text-input" value="Hello World!" placeholder="Nhập text để tạo QR" />
+            <br>
+            <button onclick="createQR()">Tạo Mã QR</button>
+            <button onclick="clearQR()">Xóa</button>
+            
+            <div id="qr-result"></div>
+        </div>
+        
+        <div class="test-box">
+            <h3>Hướng dẫn:</h3>
+            <p>1. Kiểm tra trạng thái thư viện phía trên</p>
+            <p>2. Nhập text vào ô input</p>
+            <p>3. Nhấn "Tạo Mã QR"</p>
+            <p>4. Mã QR sẽ xuất hiện bên dưới</p>
+        </div>
+    </div>
+
+    <script src="qrcode.min.js"></script>
+    <script>
+        let currentQRCode = null;
+        
+        // Kiểm tra thư viện
+        function checkLibrary() {
+            const statusDiv = document.getElementById('library-status');
+            const statusText = document.getElementById('status-text');
+            
+            if (typeof QRCode !== 'undefined') {
+                statusText.innerHTML = '✅ Thư viện QRCode.js đã sẵn sàng!<br>API: new QRCode(element, options)';
+                statusDiv.className = 'test-box success';
+                return true;
+            } else {
+                statusText.innerHTML = '❌ Thư viện QRCode.js chưa được tải!';
+                statusDiv.className = 'test-box error';
+                return false;
+            }
+        }
+        
+        // Tạo mã QR
+        function createQR() {
+            const text = document.getElementById('text-input').value.trim();
+            const resultDiv = document.getElementById('qr-result');
+            
+            if (!text) {
+                resultDiv.innerHTML = '<p style="color: red;">Vui lòng nhập text!</p>';
+                return;
+            }
+            
+            if (!checkLibrary()) {
+                resultDiv.innerHTML = '<p style="color: red;">Thư viện chưa sẵn sàng!</p>';
+                return;
+            }
+            
+            try {
+                // Xóa QR code cũ
+                clearQR();
+                
+                // Tạo QR code mới
+                currentQRCode = new QRCode(resultDiv, {
+                    text: text,
+                    width: 256,
+                    height: 256,
+                    colorDark: '#000000',
+                    colorLight: '#FFFFFF',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+                
+                // Hiển thị thông báo thành công
+                setTimeout(() => {
+                    const successMsg = document.createElement('p');
+                    successMsg.style.color = 'green';
+                    successMsg.innerHTML = '✅ Mã QR đã được tạo thành công!';
+                    resultDiv.insertBefore(successMsg, resultDiv.firstChild);
+                }, 100);
+                
+            } catch (error) {
+                console.error('Error:', error);
+                resultDiv.innerHTML = '<p style="color: red;">❌ Lỗi: ' + error.message + '</p>';
+            }
+        }
+        
+        // Xóa mã QR
+        function clearQR() {
+            const resultDiv = document.getElementById('qr-result');
+            resultDiv.innerHTML = '';
+            currentQRCode = null;
+        }
+        
+        // Kiểm tra khi trang tải
+        window.onload = function() {
+            checkLibrary();
+        };
+        
+        // Enter để tạo QR
+        document.getElementById('text-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                createQR();
+            }
+        });
+    </script>
+</body>
+</html> 

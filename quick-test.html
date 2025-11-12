@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quick QR Test - Local Library</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        button { padding: 10px 20px; margin: 10px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        input { padding: 8px; margin: 10px; width: 200px; }
+    </style>
+</head>
+<body>
+    <h1>🔐 Quick QR Code Test</h1>
+    <p>Kiểm tra thư viện QRCode.js local</p>
+    
+    <div id="status" class="status">Đang kiểm tra...</div>
+    
+    <div>
+        <input type="text" id="text" value="Hello World" placeholder="Nhập text để test" />
+        <button onclick="testQR()">Tạo Mã QR</button>
+    </div>
+    
+    <div id="result"></div>
+    
+    <script src="qrcode.min.js"></script>
+    <script>
+        // Kiểm tra thư viện khi trang tải
+        window.onload = function() {
+            const statusDiv = document.getElementById('status');
+            
+            if (typeof QRCode !== 'undefined') {
+                statusDiv.innerHTML = '✅ Thư viện QRCode.js đã sẵn sàng!';
+                statusDiv.className = 'status success';
+            } else {
+                statusDiv.innerHTML = '❌ Thư viện QRCode.js không tải được!';
+                statusDiv.className = 'status error';
+            }
+        };
+        
+        // Test tạo mã QR
+        function testQR() {
+            const text = document.getElementById('text').value;
+            const resultDiv = document.getElementById('result');
+            
+            if (!text) {
+                resultDiv.innerHTML = '<div class="status error">Vui lòng nhập text!</div>';
+                return;
+            }
+            
+            if (typeof QRCode === 'undefined') {
+                resultDiv.innerHTML = '<div class="status error">Thư viện chưa sẵn sàng!</div>';
+                return;
+            }
+            
+            try {
+                resultDiv.innerHTML = '<div class="status">Đang tạo mã QR...</div>';
+                
+                // Tạo mã QR
+                const qrCode = new QRCode(resultDiv, {
+                    text: text,
+                    width: 200,
+                    height: 200,
+                    colorDark: '#000000',
+                    colorLight: '#FFFFFF',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+                
+                resultDiv.innerHTML = '<div class="status success">✅ Mã QR đã được tạo thành công!</div>' + resultDiv.innerHTML;
+                
+            } catch (e) {
+                resultDiv.innerHTML = '<div class="status error">❌ Exception: ' + e.message + '</div>';
+            }
+        }
+    </script>
+</body>
+</html> 

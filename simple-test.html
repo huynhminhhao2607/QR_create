@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple QR Test</title>
+</head>
+<body>
+    <h1>Simple QR Code Test</h1>
+    
+    <input type="text" id="text" value="Hello World" />
+    <button onclick="generate()">Generate QR</button>
+    
+    <div id="output"></div>
+    
+    <script src="qrcode.min.js"></script>
+    <script>
+        function generate() {
+            const text = document.getElementById('text').value;
+            const output = document.getElementById('output');
+            
+            if (typeof QRCode === 'undefined') {
+                output.innerHTML = '<p style="color: red;">QRCode library not loaded!</p>';
+                return;
+            }
+            
+            try {
+                const qrCode = new QRCode(output, {
+                    text: text,
+                    width: 200,
+                    height: 200,
+                    colorDark: '#000000',
+                    colorLight: '#FFFFFF'
+                });
+                output.innerHTML = '<p style="color: green;">Success!</p>' + output.innerHTML;
+            } catch (e) {
+                output.innerHTML = '<p style="color: red;">Exception: ' + e.message + '</p>';
+            }
+        }
+        
+        // Check library on load
+        window.onload = function() {
+            if (typeof QRCode === 'undefined') {
+                document.getElementById('output').innerHTML = '<p style="color: red;">Library not loaded on page load</p>';
+            } else {
+                document.getElementById('output').innerHTML = '<p style="color: green;">Library loaded successfully</p>';
+            }
+        };
+    </script>
+</body>
+</html> 
