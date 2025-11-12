@@ -3,7 +3,7 @@
 Simple HTTP Server for QR Code Generator
 Chạy server này để có thể truy cập ứng dụng tạo mã QR từ iPhone
 """
-
+#a hihi add thu xem nao
 import http.server
 import socketserver
 import socket
